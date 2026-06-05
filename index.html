@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>hay una piedra — editorial</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 300;
+      color: #000;
+      background: #fff;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    #p5-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 10;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    header .logo-link {
+      text-decoration: none;
+      color: #000;
+      font-weight: 300;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      transition: opacity 0.3s;
+      white-space: nowrap;
+    }
+    header .logo-link:hover { opacity: 0.5; }
+
+    header nav {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Shortcut buttons */
+    .shortcut-btn {
+      text-decoration: none;
+      color: #000;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: 0;
+      transition: all 0.25s;
+      white-space: nowrap;
+      background: transparent;
+    }
+    .shortcut-btn:hover {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 0.75rem 1rem; flex-wrap: wrap; gap: 0.5rem; }
+      header .logo-link { font-size: 0.7rem; }
+      header nav { flex-wrap: wrap; gap: 0.25rem; }
+      .shortcut-btn { font-size: 0.55rem; padding: 0.25rem 0.5rem; }
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+      border-top: 1px solid #000;
+      scroll-margin-top: 70px;
+    }
+    section:first-of-type { border-top: none; margin-top: 0; }
+
+    section h2 {
+      font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      line-height: 1.4;
+    }
+    section h2 .light {
+      font-weight: 200;
+      font-size: 0.75em;
+      display: block;
+      opacity: 0.5;
+      margin-bottom: 0.3rem;
+    }
+
+    section p {
+      font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+      font-weight: 300;
+      line-height: 1.9;
+      margin-bottom: 1.2rem;
+    }
+    section p:last-child { margin-bottom: 0; }
+
+    hr {
+      border: none;
+      border-top: 1px solid #000;
+      margin: 2.5rem 0;
+      opacity: 0.2;
+    }
+
+    /* ── EDITORIAL HERO ── */
+    .editorial-hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6rem 2rem 3rem;
+    }
+
+    .editorial-hero .stone-icon {
+      width: 100%;
+      max-width: 100px;
+      margin-bottom: 2rem;
+      opacity: 0.65;
+      filter: none;
+    }
+
+    .editorial-hero h1 {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 200;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .editorial-hero .subtitle {
+      font-size: clamp(0.8rem, 1.8vw, 1rem);
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      line-height: 2;
+      margin-top: 1.5rem;
+      opacity: 0.7;
+    }
+    .editorial-hero .subtitle span { display: block; }
+
+    .editorial-hero .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 0.6; }
+    }
+
+    /* ── STONE POEM ── */
+    .stone-poem p {
+      font-weight: 200;
+      font-size: clamp(0.9rem, 1.4vw, 1.05rem);
+      margin-bottom: 0.8rem;
+      line-height: 2;
+    }
+    .stone-poem .question { font-style: italic; opacity: 0.65; }
+    .stone-poem .final { margin-top: 1.5rem; letter-spacing: 0.05em; }
+
+    .stone-poem .instagram-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: #000;
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid #000;
+      padding: 0.5rem 1.5rem;
+      transition: all 0.3s;
+    }
+    .stone-poem .instagram-link:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    /* ── INLINE IMAGES ── */
+    .fig {
+      margin: 2.5rem 0;
+      text-align: center;
+    }
+    .fig img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #000;
+    }
+    .fig .caption {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      margin-top: 0.6rem;
+      opacity: 0.4;
+    }
+    .fig img.grayscale {
+      filter: grayscale(1);
+      transition: filter 0.6s;
+    }
+    .fig img.grayscale:hover {
+      filter: grayscale(0);
+    }
+
+    /* ── BOOK ── */
+    .book-covers {
+      display: flex;
+      gap: 1.5rem;
+      margin: 2rem 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .book-covers img {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      border: 1px solid #000;
+      filter: grayscale(1);
+      transition: filter 0.5s;
+    }
+    .book-covers img:hover { filter: grayscale(0); }
+
+    .book-meta {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      text-align: center;
+      margin: 0.5rem 0 2rem;
+    }
+
+    /* ── AUTHOR BIO (AUTORES) ── */
+    .author-bio {
+      margin: 2rem 0;
+    }
+    .author-bio h3 {
+      font-weight: 300;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .author-bio .meta-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 0.5rem;
+    }
+    .author-bio p {
+      font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+      font-weight: 300;
+      line-height: 1.9;
+      margin-bottom: 1.2rem;
+    }
+
+    .author-divider {
+      border: none;
+      border-top: 1px solid #000;
+      margin: 2.5rem 0;
+      opacity: 0.15;
+    }
+
+    /* ── EDITOR SECTION ── */
+    .editor-bio p {
+      font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+      font-weight: 200;
+      line-height: 2;
+      margin-bottom: 1.5rem;
+    }
+
+    .editor-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #000;
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid #000;
+      padding: 0.5rem 1.5rem;
+      transition: all 0.3s;
+    }
+    .editor-link:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      border-top: 1px solid #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer p {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      opacity: 0.4;
+    }
+    footer a {
+      color: #000;
+      text-decoration: none;
+      border-bottom: 1px solid #ddd;
+      font-size: 0.7rem;
+      transition: border-color 0.3s;
+    }
+    footer a:hover { border-bottom-color: #000; }
+
+    @media (max-width: 600px) {
+      section { padding: 3rem 1.5rem; }
+      .editorial-hero { padding: 5rem 1.5rem 2rem; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="p5-canvas"></div>
+
+  <div class="content">
+
+    <!-- HEADER -->
+    <header>
+      <a href="#editorial" class="logo-link">hay una piedra</a>
+      <nav>
+        <a href="#editorial" class="shortcut-btn">editorial</a>
+        <a href="#titulos" class="shortcut-btn">títulos</a>
+        <a href="#autores" class="shortcut-btn">autores</a>
+        <a href="#editor" class="shortcut-btn">editor</a>
+      </nav>
+    </header>
+
+    <!-- EDITORIAL -->
+    <section class="editorial-hero" id="editorial">
+      <img src="imgs/logo.png" alt="hay una piedra" class="stone-icon">
+      <h1>hay una piedra</h1>
+      <p class="subtitle">
+        <span>descubre libros posibles</span>
+        <span>inventa libros imposibles</span>
+      </p>
+      <span class="scroll-hint">desplazar</span>
+    </section>
+
+    <section>
+      <div class="stone-poem">
+        <p>Cuando preguntan <em>¿por qué "hay una piedra"?</em>, no sabemos responder.<br>Surgen otras preguntas.</p>
+
+        <p class="question">¿Es la piedra filosofal?<br>
+        ¿La del zapato?<br>
+        ¿La que se lanza antes de esconder la mano?<br>
+        ¿O la que arroja quien estuviera libre de pecado?</p>
+
+        <p class="question">¿Será una piedra como unidad de medida?<br>
+        ¿O la del lunfardo, sinónimo de mala suerte?</p>
+
+        <p>¿Mala suerte? ¿Buena suerte? Quién sabe.</p>
+
+        <p>Tal vez venga de una canción inédita de Levin hermanos:<br>
+        <em>Hay una piedra, hay dos cuchillos, hay un papel.<br>
+        La piedra afila los cuchillos, los cuchillos cortan el papel,<br>
+        el papel envuelve la piedra… pero el agua…</em></p>
+
+        <p>O del poema de Drummond de Andrade, en traducción de <a href="https://www.instagram.com/zaidenwerg/" target="_blank" style="color:#000;text-decoration:underline;">@zaidenwerg</a>:<br>
+        <em>En medio del camino había una piedra<br>
+        había una piedra en medio del camino<br>
+        había una piedra…</em></p>
+
+        <p class="final">No sabemos cómo llegó.<br>
+        Solo sabemos que está.<br>
+        Entonces, simplemente, hay una piedra.</p>
+
+        <p style="margin-top:1rem;">Y listo.</p>
+
+        <a href="https://www.instagram.com/hay.una.piedra/" target="_blank" class="instagram-link">@hay.una.piedra</a>
+      </div>
+
+      <div class="fig" style="margin-top:3rem;">
+        <img src="imgs/hayunapiedraimagen2.png" alt="Piedra" class="grayscale" loading="lazy">
+      </div>
+    </section>
+
+    <!-- TÍTULOS -->
+    <section id="titulos">
+      <h2>Cocina Zen + Indicaciones al jefe de cocina</h2>
+
+      <div class="book-covers">
+        <img src="imgs/indicacioneseditorial.png" alt="Cocina Zen / Indicaciones al jefe de cocina" class="grayscale" loading="lazy">
+      </div>
+      <p class="book-meta">Alberto Silva · Kigen Dogen</p>
+
+      <p><strong><em>"El Tenzo Kyokun"</em></strong> (Indicaciones al jefe de cocina) es un libro breve, escrito en el año 1237 por el monje Kigen Dogen, fundador de la escuela soto Zen. Es una semblanza sobre el camino del zen, y una propuesta para su práctica, desde el punto de vista de la preparación de alimentos. Le habla a cocineras y cocineros para transmitir su visión del zen a todo aquel que quiera escuchar.</p>
+
+      <p><strong><em>"Cocina Zen"</em></strong> es un ensayo escrito por Alberto Silva, traductor, experto en cultura japonesa y practicante de Zazen, sobre las relaciones entre la meditación y la preparación de alimentos, tomando el libro de Dogen como motor e inspiración. El texto despega de su referente y se convierte en un ensayo autónomo, fluvial, que articula distintas facetas del discurso y la práctica del zen, y de la cocina, aplicables a nuestra vida y nuestra sociedad.</p>
+
+      <p>Ambos libros se presentan en esta edición en un solo ejemplar, como dos caras de la misma moneda, o un libro de dos entradas, cada uno con su portada y su sentido. De esta forma, el objeto-libro reflexiona también sobre la relación entre ambos textos.</p>
+    </section>
+
+    <!-- AUTORES -->
+    <section id="autores">
+      <h2>
+        <span class="light">autores</span>
+        Kigen Dogen &amp; Alberto Silva
+      </h2>
+
+      <div class="author-bio">
+        <p class="meta-label">Kigen Dôgen</p>
+        <p>Vivió en Japón entre 1200 y 1253. Fue un importante monje Zen, fundador del estilo Soto.</p>
+      </div>
+
+      <hr class="author-divider">
+
+      <div class="author-bio">
+        <p class="meta-label">Alberto Silva</p>
+        <p>Nació en Buenos Aires. Es doctor en Letras por la Universidad de París y en Ciencias Políticas por la de Madrid. Durante 15 años fue catedrático de la Universidad de Estudios Extranjeros de Kioto. Su nombre en el Zen es Muni.</p>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section id="editor">
+      <h2>
+        <span class="light">editor</span>
+        Federico Levin
+      </h2>
+
+      <div class="editor-bio">
+        <p>
+          Nacido en Rosario en 1982, lleva publicadas un par de novelas más o menos experimentales como <em>Igor</em> (Gárgola, 2007) y <em>La novela de los cambios</em> (Funesiana, 2025), una trilogía gastro-policial integrada por <em>Ceviche</em>, <em>Bolsillo de cerdo</em> y <em>La lengua estofada</em> (Negro Absoluto, 2009, 2011 y 2013) y el libro ilustrado <em>Una niña con un lápiz</em> (Limonero, 2020). Sus ensayos, poemas, crónicas y cuentos integran diversas publicaciones y antologías. Trabaja como guionista, canta y compone en la banda de folk anarco-taoísta Levín Hermanos y encabeza el proyecto editorial Hay una piedra.
+        </p>
+      </div>
+
+      <a href="fedelevin.html" class="editor-link">más sobre fede →</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>hay una piedra editorial</p>
+      <a href="https://www.instagram.com/hay.una.piedra/" target="_blank">@hay.una.piedra</a>
+      <p>Buenos Aires, Argentina</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // ─── p5.js interactive background ─────────────────────────
+    const POEM_TEXT = [
+      "hay una piedra",
+      "descubre libros posibles",
+      "inventa libros imposibles",
+      "piedra filosofal",
+      "en medio del camino",
+      "había una piedra",
+      "simplemente",
+      "hay una piedra",
+      "cocina zen",
+      "buena suerte",
+    ];
+
+    const CHARS = [];
+    for (const line of POEM_TEXT) {
+      for (const ch of line) {
+        if (ch !== ' ') CHARS.push(ch);
+      }
+    }
+    const SYMBOLS = ['—', '…', '¿', '?', '·', '✦', '·', '·'];
+
+    let letters = [];
+    let lastMX = -1, lastMY = -1;
+    let isMobile = false;
+    let mx = -1000, my = -1000;
+
+    function setup() {
+      const canvas = createCanvas(windowWidth, windowHeight);
+      canvas.parent('p5-canvas');
+      canvas.style('display', 'block');
+      pixelDensity(1);
+      textFont('Inter');
+      isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+      window.addEventListener('mousemove', function(e) {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+
+      if (isMobile) {
+        setInterval(function() {
+          if (letters.length < 40) {
+            spawnChar(random(width), random(height), true);
+          }
+        }, 3000);
+        for (let i = 0; i < 15; i++) {
+          spawnChar(random(width), random(height), true);
+        }
+      }
+    }
+
+    function spawnChar(x, y, ambient) {
+      const char = random() < 0.85
+        ? CHARS[Math.floor(random(CHARS.length))]
+        : SYMBOLS[Math.floor(random(SYMBOLS.length))];
+      const maxLife = ambient ? random(200, 400) : random(120, 250);
+      letters.push({
+        x, y,
+        char,
+        alpha: 0,
+        maxAlpha: ambient ? random(50, 85) : random(80, 140),
+        size: ambient ? random(11, 16) : random(15, 22),
+        life: 0,
+        maxLife,
+        vx: (Math.random() - 0.5) * (ambient ? 0.05 : 0.15),
+        vy: -(ambient ? random(0.02, 0.06) : random(0.05, 0.2)),
+        ambient: !!ambient,
+      });
+    }
+
+    function draw() {
+      clear();
+
+      if (!isMobile && (mx !== lastMX || my !== lastMY)) {
+        const d = dist(mx, my, lastMX, lastMY);
+        const count = Math.min(Math.floor(d / 20) + 1, 4);
+        for (let i = 0; i < count; i++) {
+          const ox = (Math.random() - 0.5) * 130;
+          const oy = (Math.random() - 0.5) * 130;
+          spawnChar(mx + ox, my + oy, false);
+        }
+        lastMX = mx;
+        lastMY = my;
+      }
+
+      noStroke();
+      textAlign(CENTER, CENTER);
+
+      for (let i = letters.length - 1; i >= 0; i--) {
+        const l = letters[i];
+        l.life++;
+
+        if (l.life < 20) {
+          l.alpha = lerp(0, l.maxAlpha, l.life / 20);
+        }
+        else if (l.life > l.maxLife - 30) {
+          l.alpha = lerp(l.maxAlpha, 0, (l.life - (l.maxLife - 30)) / 30);
+        }
+
+        l.x += l.vx + Math.sin(l.life * 0.015) * 0.08;
+        l.y += l.vy;
+        l.vy -= 0.002;
+
+        if (l.alpha > 0.3) {
+          fill(160, 160, 160, l.alpha);
+          textSize(l.size);
+          text(l.char, l.x, l.y);
+        }
+
+        if (l.life > l.maxLife || l.alpha <= 0.3) {
+          letters.splice(i, 1);
+        }
+      }
+
+      if (letters.length > 200) {
+        letters.splice(0, letters.length - 200);
+      }
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+    }
+  </script>
+
+</body>
+</html>

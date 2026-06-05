@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Federico Levin — hay una piedra</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 300;
+      color: #000;
+      background: #fff;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    #p5-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      z-index: 10;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    header .logo-link {
+      text-decoration: none;
+      color: #000;
+      font-weight: 300;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      transition: opacity 0.3s;
+    }
+    header .logo-link:hover { opacity: 0.5; }
+
+    header nav { display: flex; align-items: center; gap: 0.4rem; }
+
+    header nav a {
+      color: #000;
+      text-decoration: none;
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      transition: opacity 0.3s;
+      white-space: nowrap;
+    }
+    header nav a:hover { opacity: 0.5; }
+    header nav a.active {
+      opacity: 0.4;
+      border-bottom: 1px solid #000;
+    }
+    header nav a.nav-sep {
+      opacity: 0.25;
+      padding: 0;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Shortcut buttons */
+    .shortcut-btn {
+      text-decoration: none;
+      color: #000;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: 0;
+      transition: all 0.25s;
+      white-space: nowrap;
+      background: transparent;
+    }
+    .shortcut-btn:hover {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 1rem 1.5rem; flex-wrap: wrap; gap: 0.5rem; }
+      header .logo-link { font-size: 0.75rem; letter-spacing: 0.15em; }
+      header nav { flex-wrap: wrap; gap: 0; }
+      header nav a { font-size: 0.6rem; padding: 0.2rem 0.4rem; }
+      .shortcut-btn { font-size: 0.55rem; padding: 0.25rem 0.5rem; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 50vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 2rem 3rem;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 200;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .hero h1 .small-line {
+      display: block;
+      font-size: 0.4em;
+      letter-spacing: 0.3em;
+      opacity: 0.5;
+      margin-bottom: 0.4rem;
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      border-top: 1px solid #000;
+    }
+
+    section h2 {
+      font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      line-height: 1.4;
+    }
+    section h2 .light {
+      font-weight: 200;
+      font-size: 0.75em;
+      display: block;
+      opacity: 0.5;
+      margin-bottom: 0.3rem;
+    }
+
+    section p {
+      font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+      font-weight: 300;
+      line-height: 1.9;
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── MINIBIO ── */
+    .minibio {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .minibio p {
+      font-weight: 200;
+      font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+      line-height: 2;
+    }
+
+    /* ── AUTHOR IMAGE ── */
+    .author-photo {
+      margin: 3rem 0;
+      text-align: center;
+    }
+    .author-photo img {
+      max-width: 100%;
+      height: auto;
+      max-height: 600px;
+      border: 1px solid #000;
+      filter: grayscale(1);
+      transition: filter 0.6s;
+    }
+    .author-photo img:hover {
+      filter: grayscale(0);
+    }
+    .author-photo .caption {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      margin-top: 0.6rem;
+      opacity: 0.4;
+    }
+
+    /* ── FIGURES ── */
+    .fig {
+      margin: 2.5rem 0;
+      text-align: center;
+    }
+    .fig img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #000;
+      filter: grayscale(1);
+      transition: filter 0.6s;
+    }
+    .fig img:hover { filter: grayscale(0); }
+    .fig .caption {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      margin-top: 0.6rem;
+      opacity: 0.4;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #000;
+      margin: 2.5rem 0;
+      opacity: 0.2;
+    }
+
+    /* ── BOOK LIST ── */
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin: 2rem 0 0.5rem;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    .book-list {
+      list-style: none;
+      padding: 0;
+    }
+    .book-list li {
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.8;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .book-list li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      opacity: 0.3;
+    }
+    .book-list li a {
+      color: #000;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    .book-list li a:hover { border-bottom-color: #000; }
+
+    /* ── SCREENWRITING ── */
+    .screenwriting-list {
+      list-style: none;
+      padding: 0;
+    }
+    .screenwriting-list li {
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.8;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .screenwriting-list li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      opacity: 0.3;
+    }
+    .screenwriting-list .year {
+      opacity: 0.4;
+      font-size: 0.8rem;
+    }
+
+    /* ── LINKS ── */
+    .ext-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1rem;
+      margin: 1.5rem 0;
+    }
+    .ext-links a {
+      color: #000;
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      border: 1px solid #000;
+      padding: 0.4rem 1rem;
+      transition: all 0.3s;
+    }
+    .ext-links a:hover { background: #000; color: #fff; }
+
+    /* ── INTERVIEWS ── */
+    .interview-list {
+      list-style: none;
+      padding: 0;
+    }
+    .interview-list li {
+      margin-bottom: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.8rem;
+    }
+    .interview-list .date {
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      opacity: 0.3;
+      min-width: 4rem;
+      flex-shrink: 0;
+    }
+    .interview-list a {
+      color: #000;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #ddd;
+      transition: border-color 0.3s;
+    }
+    .interview-list a:hover { border-bottom-color: #000; }
+
+    /* ── BACK LINK ── */
+    .back-link {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+    .back-link a {
+      color: #000;
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid #000;
+      padding: 0.5rem 1.5rem;
+      display: inline-block;
+      transition: all 0.3s;
+    }
+    .back-link a:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      border-top: 1px solid #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer p {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      opacity: 0.4;
+    }
+    footer a {
+      color: #000;
+      text-decoration: none;
+      border-bottom: 1px solid #ddd;
+      font-size: 0.7rem;
+      transition: border-color 0.3s;
+    }
+    footer a:hover { border-bottom-color: #000; }
+
+    @media (max-width: 600px) {
+      section { padding: 3rem 1.5rem; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="p5-canvas"></div>
+
+  <div class="content">
+
+    <!-- HEADER -->
+    <header>
+      <a href="index.html" class="logo-link">hay una piedra</a>
+      <nav>
+        <a href="index.html#editorial" class="shortcut-btn">editorial</a>
+        <a href="index.html#titulos" class="shortcut-btn">títulos</a>
+        <a href="index.html#autores" class="shortcut-btn">autores</a>
+        <a href="index.html#editor" class="shortcut-btn">editor</a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <h1>
+        <span class="small-line">autor</span>
+        Federico Levin
+      </h1>
+    </section>
+
+    <!-- BIO -->
+    <section>
+      <h2>
+        <span class="light">biografia</span>
+        Sobre el autor
+      </h2>
+
+      <div class="minibio">
+        <p>
+          Nacido en Rosario en 1982, lleva publicadas un par de novelas más o menos experimentales como <em>Igor</em> (Gárgola, 2007) y <em>La novela de los cambios</em> (Funesiana, 2025), una trilogía gastro-policial integrada por <em>Ceviche</em>, <em>Bolsillo de cerdo</em> y <em>La lengua estofada</em> (Negro Absoluto, 2009, 2011 y 2013) y el libro ilustrado <em>Una niña con un lápiz</em> (Limonero, 2020). Sus ensayos, poemas, crónicas y cuentos integran diversas publicaciones y antologías. Trabaja como guionista, canta y compone en la banda de folk anarco-taoísta Levín Hermanos y encabeza el proyecto editorial Hay una piedra.
+        </p>
+      </div>
+
+      <div class="author-photo">
+        <img src="imgs/profile2.png" alt="Federico Levin" loading="lazy">
+        <div class="caption">Federico Levin</div>
+      </div>
+
+      <hr>
+
+      <!-- LIBROS -->
+      <h2>
+        <span class="light">obra publicada</span>
+        Libros
+      </h2>
+
+      <p class="section-label">Novelas y ensayos</p>
+      <ul class="book-list">
+        <li><em>Escribir un vino.</em> Relato de la gestación de un vino natural <span style="opacity:0.4;">(Fiordo, 2025)</span> <a href="https://www.fiordoeditorial.com.ar/product-page/escribir-un-vino-de-federico-lev%C3%ADn" target="_blank" title="Fiordo Editorial">↗</a></li>
+        <li><em>La novela de los cambios</em> <span style="opacity:0.4;">(Funesiana, 2025)</span> <a href="https://www.instagram.com/p/DKaZRo3hPlN/?img_index=1" target="_blank" title="Instagram">↗</a></li>
+        <li><em>Anarco tao vino</em> <span style="opacity:0.4;">(fanzine)</span></li>
+        <li><em>Nueva Autoayuda: solo no se puede</em> — Por un sueño latinoamericano <span style="opacity:0.4;">[Editorial Kier]</span></li>
+        <li><em>Una niña con un lápiz</em> <span style="opacity:0.4;">(Limonero, 2020)</span> <a href="https://limonero.com.ar/producto/una-nina-con-un-lapiz/" target="_blank" title="Limonero">↗</a></li>
+        <li><em>De pies a cabeza</em> — Ensayos sobre fútbol <span style="opacity:0.4;">(antología, Interzona, 2010)</span> <a href="https://interzonaeditora.com/autores/federico-levin-144" target="_blank" title="Interzona">↗</a></li>
+      </ul>
+
+      <p class="section-label">Trilogía gastro-policial</p>
+      <ul class="book-list">
+        <li><em>Ceviche</em> <span style="opacity:0.4;">(Negro Absoluto, 2009)</span> <a href="https://bobila.blogspot.com/2010/01/ceviche-de-federico-levin-aquilina.html" target="_blank" title="Bobila">↗</a></li>
+        <li><em>Bolsillo de cerdo</em> <span style="opacity:0.4;">(Negro Absoluto, 2011)</span> <a href="https://tienda.lalibre.com.ar/productos/bolsillo-de-cerdo-federico-levin/" target="_blank" title="La Libre">↗</a></li>
+        <li><em>La lengua estofada</em> <span style="opacity:0.4;">(Negro Absoluto, 2013)</span> <a href="https://www.instagram.com/p/CqZBIY7uObo/" target="_blank" title="Instagram">↗</a></li>
+      </ul>
+
+      <p class="section-label">Primeras obras</p>
+      <ul class="book-list">
+        <li><em>Igor</em> <span style="opacity:0.4;">(Gárgola, 2007)</span> <a href="https://www.gargolaediciones.com.ar/productos/igor/" target="_blank" title="Gárgola">↗</a></li>
+        <li><em>Los Pacoquis</em> <span style="opacity:0.4;">[Editorial Funesiana, 2007]</span></li>
+        <li><em>Historias Higiénicas</em> <span style="opacity:0.4;">[Grupo Editor Latinoamericano]</span></li>
+      </ul>
+
+      <p class="section-label">En línea</p>
+      <ul class="book-list">
+        <li><em>Novela anual</em> <a href="https://moscas.blogspot.com/" target="_blank">→ blog</a></li>
+      </ul>
+
+      <div class="fig" style="margin-top:2.5rem;">
+        <img src="imgs/ellibrodeloscambiosfunesiana.png" alt="La novela de los cambios" loading="lazy" style="max-width:400px;">
+        <div class="caption">La novela de los cambios (Funesiana, 2025)</div>
+      </div>
+
+      <div class="fig">
+        <img src="imgs/anarcoTaoismo.png" alt="Anarco tao vino" loading="lazy" style="max-width:400px;">
+        <div class="caption">Anarco tao vino (fanzine)</div>
+      </div>
+
+      <hr>
+
+      <!-- GUIONISTA -->
+      <h2>
+        <span class="light">audiovisual</span>
+        Guionista
+      </h2>
+
+      <ul class="screenwriting-list">
+        <li><em>El presidente</em> <span class="year">(2023)</span></li>
+        <li><em>Familia de diván</em> <span class="year">(2023)</span></li>
+        <li><em>Menem</em> <span class="year">(2025)</span></li>
+      </ul>
+
+      <div class="ext-links" style="margin-top:1.5rem;">
+        <a href="https://www.imdb.com/es/name/nm15371523/" target="_blank">IMDb →</a>
+      </div>
+
+      <hr>
+
+      <!-- LEVIN HERMANOS -->
+      <h2>
+        <span class="light">musica</span>
+        Levín Hermanos
+      </h2>
+
+      <p>
+        Banda de folk anarco-taoísta. Federico canta y compone junto a sus hermanos.
+      </p>
+
+      <div class="fig">
+        <img src="imgs/levinhermanos.png" alt="Levín Hermanos" loading="lazy" style="max-width:400px;">
+      </div>
+    </section>
+
+    <!-- ENTREVISTAS -->
+    <section>
+      <h2>Entrevistas <span style="font-weight:200;opacity:0.5;">&amp;</span> notas</h2>
+
+      <ul class="interview-list">
+        <li><span class="date">08/05/26</span> <a href="https://www.instagram.com/p/DYFJGu4jRva/" target="_blank">Instagram</a></li>
+        <li><span class="date">06/05/26</span> <a href="https://www.instagram.com/reel/DYAk5X8BUWw/" target="_blank">Instagram Reel</a></li>
+        <li><span class="date">2026</span> <a href="https://aasommeliers.com.ar/escribir-un-vino-beberse-un-libro/" target="_blank">AA Sommeliers — Escribir un vino, beberse un libro</a></li>
+        <li><span class="date">17/03/26</span> <a href="https://www.losandes.com.ar/cultura/un-libro-los-amantes-la-cultura-vitivinicola-como-es-escribir-un-vino-federico-levin-n5984296" target="_blank">Los Andes</a></li>
+        <li><span class="date">13/03/26</span> <a href="https://www.youtube.com/watch?v=LUyK6XstpXA" target="_blank">YouTube</a></li>
+        <li><span class="date">06/01/26</span> <a href="https://eternacadencia.com.ar/blog/nueve-preguntas-a-federico-levin?srsltid=AfmBOoqrMIH4m3Nc1ACZzEoNLAML8FjiFomgva84nx8cRsVuq4mRQJ-W" target="_blank">Eterna Cadencia — Nueve preguntas</a></li>
+        <li><span class="date">15/11/25</span> <a href="https://www.youtube.com/watch?v=e_PZYAdwoYY" target="_blank">YouTube</a></li>
+        <li><span class="date">12/11/25</span> <a href="https://www.instagram.com/reel/DQ-Pu90jmxc/" target="_blank">Instagram Reel</a></li>
+        <li><span class="date">13/07/25</span> <a href="https://provinciaradio.com.ar/noticia.php?noti_id=18887" target="_blank">Provincia Radio</a></li>
+        <li><span class="date">20/08/22</span> <a href="https://www.infobae.com/cultura/2022/08/20/una-nina-con-un-lapiz-sutileza-literaria-para-celebrar-el-tiempo-especial-de-la-ninez/" target="_blank">Infobae</a></li>
+        <li><span class="date">01/04/21</span> <a href="https://www.ellitoral.com/escenarios-sociedad/lapiz-construir-universos_0_XkEHJsebb9.html" target="_blank">El Litoral</a></li>
+        <li><span class="date">16/08/19</span> <a href="https://www.clarin.com/sociedad/mundos-intimos-dejar-fumar-parecia-titanico-frene-compulsion-entendi-puede-cree_0_qLevMGLsD.html" target="_blank">Clarín</a></li>
+        <li><span class="date">02/03/14</span> <a href="https://www.elliberal.com.ar/nota/-121492/2014/03/la-nueva-novela-de-federico-levin-cierra-su-saga-del-hambre" target="_blank">El Liberal</a></li>
+        <li><span class="date">28/02/14</span> <a href="https://www.elpatagonico.com/la-nueva-novela-federico-levin-cierra-su-saga-del-hambre-n731538" target="_blank">El Patagónico</a></li>
+        <li><span class="date">11/12/13</span> <a href="https://www.ambito.com/edicion-impresa/la-novela-es-casi-mistica-lo-negro-son-los-personajes-n3819963" target="_blank">Ámbito</a></li>
+      </ul>
+    </section>
+
+    <!-- BACK LINK -->
+    <div class="back-link">
+      <a href="index.html">← volver a la editorial</a>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>hay una piedra editorial</p>
+      <a href="https://www.instagram.com/hay.una.piedra/" target="_blank">@hay.una.piedra</a>
+      <p>Buenos Aires, Argentina</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // ─── p5.js interactive background ─────────────────────────
+
+    const POEM_TEXT = [
+      "hay una piedra",
+      "la novela de los cambios",
+      "escribir un vino",
+      "anarco tao vino",
+      "levin hermanos",
+      "ceviche",
+      "bolsillo de cerdo",
+      "la lengua estofada",
+      "una niña con un lápiz",
+      "igor",
+    ];
+
+    const CHARS = [];
+    for (const line of POEM_TEXT) {
+      for (const ch of line) {
+        if (ch !== ' ') CHARS.push(ch);
+      }
+    }
+    const SYMBOLS = ['—', '…', '¿', '?', '·', '✦', '·', '·'];
+
+    let letters = [];
+    let lastMX = -1, lastMY = -1;
+    let isMobile = false;
+    let mx = -1000, my = -1000;
+
+    function setup() {
+      const canvas = createCanvas(windowWidth, windowHeight);
+      canvas.parent('p5-canvas');
+      canvas.style('display', 'block');
+      pixelDensity(1);
+      textFont('Inter');
+      isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+      window.addEventListener('mousemove', function(e) {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+
+      if (isMobile) {
+        setInterval(function() {
+          if (letters.length < 40) {
+            spawnChar(random(width), random(height), true);
+          }
+        }, 3000);
+        for (let i = 0; i < 15; i++) {
+          spawnChar(random(width), random(height), true);
+        }
+      }
+    }
+
+    function spawnChar(x, y, ambient) {
+      const char = random() < 0.85
+        ? CHARS[Math.floor(random(CHARS.length))]
+        : SYMBOLS[Math.floor(random(SYMBOLS.length))];
+      const maxLife = ambient ? random(200, 400) : random(120, 250);
+      letters.push({
+        x, y,
+        char,
+        alpha: 0,
+        maxAlpha: ambient ? random(50, 85) : random(80, 140),
+        size: ambient ? random(11, 16) : random(15, 22),
+        life: 0,
+        maxLife,
+        vx: (Math.random() - 0.5) * (ambient ? 0.05 : 0.15),
+        vy: -(ambient ? random(0.02, 0.06) : random(0.05, 0.2)),
+        ambient: !!ambient,
+      });
+    }
+
+    function draw() {
+      clear();
+
+      if (!isMobile && (mx !== lastMX || my !== lastMY)) {
+        const d = dist(mx, my, lastMX, lastMY);
+        const count = Math.min(Math.floor(d / 20) + 1, 4);
+        for (let i = 0; i < count; i++) {
+          const ox = (Math.random() - 0.5) * 130;
+          const oy = (Math.random() - 0.5) * 130;
+          spawnChar(mx + ox, my + oy, false);
+        }
+        lastMX = mx;
+        lastMY = my;
+      }
+
+      noStroke();
+      textAlign(CENTER, CENTER);
+
+      for (let i = letters.length - 1; i >= 0; i--) {
+        const l = letters[i];
+        l.life++;
+
+        if (l.life < 20) {
+          l.alpha = lerp(0, l.maxAlpha, l.life / 20);
+        }
+        else if (l.life > l.maxLife - 30) {
+          l.alpha = lerp(l.maxAlpha, 0, (l.life - (l.maxLife - 30)) / 30);
+        }
+
+        l.x += l.vx + Math.sin(l.life * 0.015) * 0.08;
+        l.y += l.vy;
+        l.vy -= 0.002;
+
+        if (l.alpha > 0.3) {
+          fill(160, 160, 160, l.alpha);
+          textSize(l.size);
+          text(l.char, l.x, l.y);
+        }
+
+        if (l.life > l.maxLife || l.alpha <= 0.3) {
+          letters.splice(i, 1);
+        }
+      }
+
+      if (letters.length > 200) {
+        letters.splice(0, letters.length - 200);
+      }
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+    }
+  </script>
+
+</body>
+</html>
